@@ -1,0 +1,121 @@
+@font-face {
+    font-family: VolteRoundedMedium;
+    src: url('https://dl.dropboxusercontent.com/scl/fi/yyzkxbpxivg5ffq9o4cy0/VolteRounded-Medium.otf?rlkey=o8b8cm4j3mtms52z2qyfzxdcv&st=opgx3ddv&dl=1') format('opentype');
+}
+
+:root{
+    --width-pressed: 0%;
+}
+
+html, body{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    background-color: rgb(25,25,25);
+    font-family: VolteRoundedMedium;
+    color: white;
+}
+
+.inputs{
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+}
+
+.row{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .input{
+        background-color: rgb(35,35,35);
+        & label{
+            color: white;
+            user-select: none;
+            &:hover{
+                cursor: pointer;
+                color: rgb(255, 150, 150);
+            }
+        }
+        &.active{
+            & label{
+                color: red;
+            }
+        }
+        & div{
+            display: flex;
+            height: 10px;
+            width: 120px;
+            background-color: black;
+            & span{
+                display: flex;
+                height: 100%;
+                width: var(--width-pressed);
+                background-color: white;
+            }
+        }
+    }
+}
+
+
+#clear-inputs{
+    background-color: rgb(35,35,35);
+    width: 120px;
+    user-select: none;
+    & label:hover{
+        cursor: pointer;
+        color: rgb(255, 150, 150);
+    }
+    &:hover{
+        cursor: pointer;
+    }
+}
+
+#deadzone{
+    background-color: rgb(15,15,15);
+    color: white;
+    border: none;
+    margin-top: -8px;
+    padding: 6px 12px;
+    font-family: VolteRoundedMedium;
+    &:hover{
+        color: rgb(255, 150, 150);
+    }
+}
+
+.info{
+    display: flex;
+    padding: 10px;
+    gap: 20px;
+}
+
+.input-info, .input-map, .readme{
+    display: flex;
+    flex-direction: column;
+
+    & div{
+        margin-top: 2px;
+        height: fit-content;
+        width: fit-content;
+        padding: 10px;
+        background-color: rgb(15,15,15);
+        box-sizing: border-box;
+    }
+    & pre{
+        margin-top: 2px;
+        height: fit-content;
+        width: 100%;
+        padding: 10px;
+        background-color: rgb(15,15,15);
+        box-sizing: border-box;
+    }
+}
+
+.readme{
+    & pre{
+        width: fit-content;
+    }
+}

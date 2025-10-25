@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Calibrator</title>
+        <link rel="stylesheet" href="calibrator.css">
+    </head>
+    <body>
+        <div class="inputs">
+            <div class="row">
+                <div id="up" class="input">
+                    <label>Up</label>
+                    <div><span></span></div>
+                </div>
+                <div id="down" class="input">
+                    <label>Down</label>
+                    <div><span></span></div>
+                </div>
+                <div id="left" class="input">
+                    <label>Left</label>
+                    <div><span></span></div>
+                </div>
+                <div id="right" class="input">
+                    <label>Right</label>
+                    <div><span></span></div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="triangle" class="input">
+                    <label>Triangle</label>
+                    <div><span></span></div>
+                </div>
+                <div id="cross" class="input">
+                    <label>Cross</label>
+                    <div><span></span></div>
+                </div>
+                <div id="square" class="input">
+                    <label>Square</label>
+                    <div><span></span></div>
+                </div>
+                <div id="circle" class="input">
+                    <label>Circle</label>
+                    <div><span></span></div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="l1" class="input">
+                    <label>L1</label>
+                    <div><span></span></div>
+                </div>
+                <div id="l2" class="input">
+                    <label>L2</label>
+                    <div><span></span></div>
+                </div>
+                <div id="l3" class="input">
+                    <label>L3</label>
+                    <div><span></span></div>
+                </div>
+                <div id="r1" class="input">
+                    <label>R1</label>
+                    <div><span></span></div>
+                </div>
+                <div id="r2" class="input">
+                    <label>R2</label>
+                    <div><span></span></div>
+                </div>
+                <div id="r3" class="input">
+                    <label>R3</label>
+                    <div><span></span></div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="l-analog-x" class="input">
+                    <label>Left Analog X</label>
+                    <div><span></span></div>
+                </div>
+                <div id="l-analog-y" class="input">
+                    <label>Left Analog Y</label>
+                    <div><span></span></div>
+                </div>
+                <div id="r-analog-x" class="input">
+                    <label>Right Analog X</label>
+                    <div><span></span></div>
+                </div>
+                <div id="r-analog-y" class="input">
+                    <label>Right Analog Y</label>
+                    <div><span></span></div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="start" class="input">
+                    <label>Start</label>
+                    <div><span></span></div>
+                </div>
+                <div id="options" class="input">
+                    <label>Options</label>
+                    <div><span></span></div>
+                </div>
+                <div id="touchpad" class="input">
+                    <label>Touchpad</label>
+                    <div><span></span></div>
+                </div>
+                <div id="home" class="input">
+                    <label>Home</label>
+                    <div><span></span></div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="clear-inputs">
+                    <label>Clear Inputs</label>
+                </div>
+                <label for="deadzone">Minimal Input (Deadzone for Axis)</label>
+                <input id="deadzone" type="number" max=".8" min=".1" value=".16" step=".01">
+            </div>
+        </div>
+        <div class="info">
+            <div class="input-info">
+                <label>Raw Inputs</label>
+                <pre id="input-map"></pre>
+            </div>
+            <div class="input-map">
+                <label>Normalized Input Map</label>
+                <pre id="map">press something<br>to get results</pre>
+            </div>
+            <div class="readme">
+                <label>Readme</label>
+                <div>
+                    This program is just a test to work with "any" controller.<br><br>
+                    In this project I used Playstation input names, since they're more<br>
+                    common, and I didn't have Xbox controller to test it, but feel free<br>
+                    to change the code to your needs.<br>
+                    Here you can switch the mapping inputs of your controller<br>
+                    and use premade normalized values, since browsers GamepadAPI<br>
+                    aren't the same for every browser and controller.<br><br>
+                    To change the inputs and detect if they are working, just click<br>
+                    on the input viewer you want and press the corrospondent button.<br><br>
+                    Example:<br>
+                    a<br><br>
+                    Detecting between Axis and Buttons for some inputs might<br>
+                    not be accurate for some cases, because of how the API works.<br><br>
+                    Example:<br>
+                    before being normalized:<br>
+                    <pre>
+{
+    "d_pad_up" : -1,
+    "d_pad_down" : 0.143,
+    "d_pad_left" : 0.714,
+    "d_pad_right" : -0.429,
+    //"neutral" : 1.287
+}
+                    </pre>
+                    after being normalized:<br>
+                    <pre>
+//this values changes between 0-1
+{
+    "d_pad_up" : 0, 
+    "d_pad_down" : 0,
+    "d_pad_left" : 1,
+    "d_pad_right" : 1
+}
+                    </pre>
+                    In case Axis aren't accurate, like L2 and R2 aren't detected as<br>
+                    Analog/Axis, check first if they are both Analog and Button.<br>
+                    If there's both options, use Deadzone to change Minimal Input<br>
+                    to enhance the detection of L2/R2 Axis instead of Button.
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let deadzone = .16;
+            const input_doc = {
+                //input_key_name : [ key_document, [ key_type, key_index ] ]
+                //Examples vvv
+                //up : [ <div id="up">, [ 'button', 1 ] ]
+                //l2 : [ <div id="l2">, [ 'analog', 4 ] ]
+                //analogs goes to Gamepad.Axis
+                //buttons goes to Gamepad.Buttons
+                up : [document.getElementById('up'), [null, null]],
+                down : [document.getElementById('down'), [null, null]],
+                left : [document.getElementById('left'), [null, null]],
+                right : [document.getElementById('right'), [null, null]],
+
+                triangle : [document.getElementById('triangle'), [null, null]],
+                cross : [document.getElementById('cross'), [null, null]],
+                square : [document.getElementById('square'), [null, null]],
+                circle : [document.getElementById('circle'), [null, null]],
+                
+                l1 : [document.getElementById('l1'), [null, null]],
+                l2 : [document.getElementById('l2'), [null, null]],
+                l3 : [document.getElementById('l3'), [null, null]],
+                r1 : [document.getElementById('r1'), [null, null]],
+                r2 : [document.getElementById('r2'), [null, null]],
+                r3 : [document.getElementById('r3'), [null, null]],
+                
+                l_analog_x : [document.getElementById('l-analog-x'), [null, null]],
+                l_analog_y : [document.getElementById('l-analog-y'), [null, null]],
+                r_analog_x : [document.getElementById('r-analog-x'), [null, null]],
+                r_analog_y : [document.getElementById('r-analog-y'), [null, null]],
+
+                start : [document.getElementById('start'), [null, null]],
+                options : [document.getElementById('options'), [null, null]],
+                touchpad : [document.getElementById('touchpad'), [null, null]],
+                home : [document.getElementById('home'), [null, null]],
+            }
+
+            document.getElementById('clear-inputs').addEventListener('click', () => {
+                Object.keys(input_doc).forEach(key => {
+                    input_doc[key][1] = [null, null];
+                });
+            });
+
+            document.getElementById('deadzone').addEventListener('change', (event) => {
+                const doc = event.target;
+                //just to make sure no one sets values higher than 1 and lower than 0
+                const min_dz = .1;
+                const max_dz = .8;
+                let temp_dz = event.target.value;
+                temp_dz = temp_dz > max_dz ? max_dz : temp_dz;
+                temp_dz = temp_dz < min_dz ? min_dz : temp_dz;
+
+                deadzone = temp_dz;
+            });
+
+            const pre_output = document.getElementById('input-map');
+            setInterval(() => {
+                let temp_map = {};
+                for(const [index, key] of Object.keys(input_doc).entries()){
+                    //console.log(index + ' ' + key);
+                    temp_map[key] = input_doc[key][1];
+                }
+                pre_output.textContent = JSON.stringify(temp_map, null, 2);
+            }, 200);
+
+            Object.keys(input_doc).forEach(key => {
+                const value = input_doc[key];
+                const doc = value[0];
+                const input_key = value[1];
+
+                doc.addEventListener('click', async (event) => {
+                    if(doc.classList.contains('active')){
+                        doc.classList.remove('active');
+                    }else{
+                        doc.classList.add('active');
+                    }
+                    let new_input = await detectInput();
+                    //console.log(await detectInput());
+                    //console.log(value + ' ' + doc + ' from: ' + input_key + ' to: ' + new_input);
+                    input_doc[key][1] = new_input;
+                    doc.classList.remove('active');
+                });
+            });
+
+            let current_saved_input = null;
+
+            function detectInput(){
+                let is_detecting = true;
+                return new Promise(resolve => {
+                    function getInput(){
+                        if(gamepad_id == null) resolve([null, null]);
+                        const minimal_change = deadzone;
+                        const gamepads = navigator.getGamepads();
+                        let gamepad = null;
+
+                        for(const [index, gp] of gamepads.entries()){
+                            if(gamepad_id == gp.id){//get same gamepad
+                                gamepad = gp;
+                                break;
+                            }
+                        }
+
+                        if(gamepad == null) resolve([null, null]);
+
+                        if(current_saved_input == null){
+                            current_saved_input = normalizeValues(gamepad);
+                        }else{
+                            const normalized = normalizeValues(gamepad);
+                            const buttons = normalized.buttons;
+                            const axes = normalized.axes;
+
+                            if(is_detecting){
+                                for(let a = 0; a < Object.keys(axes).length; a++){
+                                    const limit_changes = [
+                                        current_saved_input.axes[a] + minimal_change, //max changes
+                                        current_saved_input.axes[a] - minimal_change  //min changes
+                                    ];
+                                    //console.log(`${axes[a]} >= ${limit_changes[0]} || ${axes[a]} <= ${limit_changes[1]}`);
+                                    //console.log(`${axes[a] >= limit_changes[0] || axes[a] <= limit_changes[1]}`);
+                                    if(axes[a] >= limit_changes[0] ||
+                                       axes[a] <= limit_changes[1]){
+                                        //console.log(['analog', a]);
+                                        resolve(['analog', a]);
+                                        is_detecting = false;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if(is_detecting){
+                                for(let b = 0; b < Object.keys(buttons).length; b++){
+                                    const limit_changes = [
+                                        current_saved_input.buttons[b] + minimal_change, //max changes
+                                        current_saved_input.buttons[b] - minimal_change  //min changes
+                                    ];
+                                    //console.log(`${buttons[b]} >= ${limit_changes[0]} || ${buttons[b]} <= ${limit_changes[1]}`);
+                                    //console.log(`${buttons[b] >= limit_changes[0] || buttons[b] <= limit_changes[1]}`);
+                                    if(buttons[b] >= limit_changes[0] ||
+                                       buttons[b] <= limit_changes[1]){
+                                        //console.log(['button', b]);
+                                        resolve(['button', b]);
+                                        is_detecting = false;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if(is_detecting)
+                            requestAnimationFrame(getInput);
+                    }
+                    getInput();
+                });
+            }
+
+            window.addEventListener("gamepadconnected", onGamepadConnected);
+            window.addEventListener("gamepaddisconnected", onGamepadDiconnected);
+            let gamepad_id = null;
+
+            function onGamepadConnected(){
+                const gamepads = navigator.getGamepads();
+                gamepad_id = gamepads[0].id;
+                loop(gamepads[0]);
+            }
+
+            function onGamepadDiconnected(){
+                gamepad_id = null;
+            }
+
+            function loop(gamepad){
+                if(gamepad_id == null) return;
+                const input_map = normalizeValues(gamepad);
+                const buttons = input_map.buttons;
+                const axes = input_map.axes;
+                document.getElementById('map').textContent = JSON.stringify(input_map, null, 2);
+                
+                /*for(let index_type = 0; index_type < Object.keys(input_map).length; index_type++){
+                    const type = Object.keys(input_map)[index_type];
+                    for(let index = 0; index < Object.keys(input_map[type]).length; index++){
+                        //const input = Object.keys(input_map[type])[index];
+                        //console.log(input_map[type]);
+                    }
+                }*/
+
+                Object.keys(input_doc).forEach((key) => {
+                    //console.log(key);
+                    const doc = input_doc[key][0]; //document element from body that represents the key input
+                    const type = input_doc[key][1][0]; //analog or button
+                    const index = input_doc[key][1][1]; //index to get the value
+                    let value = 0;
+
+
+                    if(type == 'button'){
+                        Object.keys(buttons).forEach(b => {
+                            //console.log(JSON.stringify(buttons, null, 2));
+                            if(index == b)
+                                value = buttons[b];
+                        });
+                    }else if(type == 'analog'){
+                        Object.keys(axes).forEach(a => {
+                            if(index == a)
+                                value = axes[a];
+                        });
+                    }
+                    //console.log(value*100+'%');
+                    doc.querySelector('span').style.setProperty('--width-pressed', value*100+'%');
+                });
+
+                requestAnimationFrame(loop.bind(null, gamepad));
+            }
+
+            function normalizeValues(gamepad){
+                const buttons = gamepad.buttons;
+                const axes = gamepad.axes;
+
+                let normalized_map = {
+                    buttons : {},
+                    axes : {}
+                };
+
+                for(let b = 0; b < gamepad.buttons.length; b++){
+                    if(gamepad.buttons[b].pressed){
+                        const value = 1;
+                        normalized_map.buttons[b] = Number(value);
+                    }else{
+                        const value = 0;
+                        normalized_map.buttons[b] = Number(value);
+                    }
+                }
+
+                for(let a = 0; a < gamepad.axes.length; a++){
+                    if(a < 6){//useful axes analog y-x position and L2/R2
+                        const value = (gamepad.axes[a]+1)/2;
+                        normalized_map.axes[a] = Number(value.toFixed(2));
+                    //skip 6,7,8 indexes because they're probably X,Y,Z Gyro inputs
+                    }else if(a == 9){//length 9 is directional inputs in axes
+                        const values = getDpadDirection(gamepad.axes[a]);
+                        for(let d_pad = 0; d_pad < values.length; d_pad++){
+                            const length = Object.keys(normalized_map.axes).length;
+                            normalized_map.axes[length] = Number(values[d_pad].toFixed(2));
+                        }
+                    }
+                }
+
+                return normalized_map;
+            }
+
+            function getDpadDirection(value) {
+                // normalize directional pads
+                //in case if d_pads are axes
+                //[up, left, right, down]
+                if (value < -0.9) return [1, 0, 0, 0];
+                if (value < -0.6) return [1, 0, 1, 0];
+                if (value < -0.3) return [0, 0, 1, 0];
+                if (value < 0.0) return [0, 0, 1, 1];
+                if (value < 0.3) return [0, 0, 0, 1];
+                if (value < 0.6) return [0, 1, 0, 1];
+                if (value < 0.9) return [0, 1, 0, 0];
+                if (value < 1.2) return [1, 1, 0, 0];
+                return [0, 0, 0, 0];
+            }
+        </script>
+    </body>
+</html>
